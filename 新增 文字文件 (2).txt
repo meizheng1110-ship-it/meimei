@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>PDF 搜尋系統</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 24px;
+      background: #f5f7fb;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 0 auto;
+我現在的程式碼事長這個樣子 但我目前沒有辦法預覽了 你幫我修改一下程式碼然後參考我目前的路徑
+    h2 {
+      margin-bottom: 16px;
+    }
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 16px;
+      cursor: pointer;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .title {
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .meta {
+      color: #666;
+      margin-bottom: 8px;
+    }
+    .empty {
+      color: #666;
+      padding: 12px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>PDF 搜尋系統</h2>
+
+    <div class="search-bar">
+      <input id="q" placeholder="輸入關鍵字，例如：施工、清水、月報" />
+      <button onclick="search()">搜尋</button>
+    </div>
+
+    <div id="result" class="empty">請輸入關鍵字開始搜尋</div>
+  </div>
+
+  <script>
+    async function search() {
+      const q = document.getElementById("q").value.trim();
+      const box = document.getElementById("result");
+
+      if (!q) {
+        box.innerHTML = "請先輸入關鍵字";
+        return;
+      }
+
+      box.innerHTML = "搜尋中...";
+
+      try {
+        const res = await fetch(`?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+
+        if (data.error) {
+          box.innerHTML = data.error;
+          return;
+        }
+
+        if (!Array.isArray(data) || data.length === 0) {
+          box.innerHTML = "查無結果";
+          return;
+        }
+
+        box.innerHTML = data.map(d => `
+          <div class="card">
+            <div class="title">${d.文件名稱}</div>
+            <div class="meta">第 ${d.頁碼} 頁</div>
+            <div>${d.摘要 || ""}</div>
+            <div style="margin-top:10px;">
+              <a href="${d.連結}" target="_blank">開啟 PDF</a>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        box.innerHTML = "搜尋失敗：" + err.message;
+      }
+    }
+  </script>
+</body>
+</html>

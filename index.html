@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF 文件搜尋平台</title>
+
+  <style>
+    :root {
+      --bg1: #050d1a;
+      --bg2: #081428;
+      --bg3: #0d2242;
+
+      --panel: rgba(11, 20, 38, 0.74);
+      --panel-strong: rgba(10, 18, 34, 0.88);
+
+      --line: rgba(255,255,255,0.08);
+      --line-strong: rgba(93, 211, 255, 0.42);
+
+      --text: #eef5ff;
+      --text-soft: #9db2d2;
+      --text-dim: #7b8ead;
+
+      --primary: #64d6ff;
+      --primary2: #2f7cff;
+
+      --shadow: 0 18px 42px rgba(0,0,0,0.32);
+
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: Arial, "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.75)),
+        url("./messageImage_1776409924993.jpg") center center / cover no-repeat fixed;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+      background-size: 36px 36px;
+      opacity: 0.16;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at center, rgba(9,23,48,0.08) 0%, rgba(4,10,22,0.35) 60%, rgba(2,6,14,0.65) 100%),
+        linear-gradient(90deg, rgba(0,0,0,0.36), transparent 18%, transparent 82%, rgba(0,0,0,0.36));
+    }
+
+    /* 背景圖片 */
+    .bg-watermark {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(180deg, rgba(5,12,24,0.55), rgba(6,14,28,0.72)),
+        url("./theme-bg.jpg");
+      background-repeat: no-repeat, no-repeat;
+      background-position: center center, center center;
+      background-size: cover, 118% auto;
+      opacity: 1;
+      filter: none;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 24px 24px 34px;
+    }
+
+    .hero {
+      position: relative;
+      margin-bottom: 20px;
+      padding: 18px 24px 20px;
+      border-radius: 28px;
+      border: 1px solid rgba(255,255,255,0.10);
+      background:
+        linear-gradient(180deg, rgba(10,18,34,0.72), rgba(10,18,34,0.48));
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+      box-shadow:
+        0 18px 40px rgba(0,0,0,0.30),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 28px;
+      padding: 1px;
+      background: linear-gradient(120deg, rgba(100,214,255,0.25), rgba(47,124,255,0.18), rgba(255,255,255,0.05));
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .brand-row {
+      display: grid;
+      grid-template-columns: 220px 1fr 170px;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .brand-logo {
+      max-width: 200px;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .brand-center {
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 60px;
+      line-height: 1.04;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #f7fbff;
+      text-shadow:
+        0 0 14px rgba(100,214,255,0.14),
+        0 0 34px rgba(47,124,255,0.08);
+    }
+
+    .sub {
+      margin-top: 10px;
+      font-size: 13px;
+      letter-spacing: 1.6px;
+      color: var(--text-soft);
+    }
+
+    .brand-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .brand-chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(100,214,255,0.18);
+      background: rgba(100,214,255,0.06);
+      color: #d9efff;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .card {
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(12,22,42,0.82), rgba(7,14,28,0.88));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-xl);
+      padding: 16px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        0 16px 36px rgba(0,0,0,0.28),
+        inset 0 1px 0 rgba(255,255,255,0.04);
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent 28%);
+      opacity: 0.75;
+    }
+
+    .left {
+      align-self: start;
+      position: sticky;
+      top: 20px;
+    }
+
+    .left.card {
+      height: auto;
+      min-height: unset;
+    }
+
+    .left h3,
+    .main h3,
+    .preview-panel h3 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #f5fbff;
+    }
+
+    .section-badge {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      font-size: 11px;
+      color: #8ea6c8;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+    }
+
+    select,
+    input,
+    button {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      transition: 0.2s ease;
+    }
+
+    select,
+    input {
+      height: 46px;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.025));
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.10);
+      outline: none;
+    }
+
+    select option {
+      background: #ffffff;
+      color: #111111;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: rgba(100,214,255,0.52);
+      box-shadow:
+        0 0 0 4px rgba(100,214,255,0.08),
+        0 0 20px rgba(100,214,255,0.12);
+    }
+
+    input::placeholder {
+      color: #7e94b4;
+    }
+
+    button {
+      padding: 13px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid transparent;
+      outline: none;
+    }
+
+    .search-btn {
+      color: white;
+      background: linear-gradient(135deg, rgba(100,214,255,1), rgba(47,124,255,1));
+      box-shadow:
+        0 8px 24px rgba(47,123,255,0.30),
+        0 0 26px rgba(100,214,255,0.14);
+    }
+
+    .search-btn:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 10px 26px rgba(47,123,255,0.36),
+        0 0 28px rgba(100,214,255,0.18);
+    }
+
+    .clear-btn {
+      color: #eaf5ff;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .clear-btn:hover {
+      background: rgba(255,255,255,0.08);
+    }
+
+    .main {
+      padding: 18px;
+    }
+
+    .result-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 700px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: calc(100vh - 250px);
+      min-height: 720px;
+      max-height: calc(100vh - 250px);
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .results::-webkit-scrollbar {
+      width: 10px;
+    }
+
+    .results::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.04);
+      border-radius: 999px;
+    }
+
+    .results::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(100,214,255,0.45), rgba(47,124,255,0.52));
+      border-radius: 999px;
+    }
+
+    .count {
+      color: var(--text-soft);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .result-item {
+      position: relative;
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      transition: all 0.2s ease;
+      overflow: hidden;
+      min-height: 128px;
+    }
+
+    .result-item:hover {
+      border-color: rgba(100,214,255,0.24);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    }
+
+    .result-item.active {
+      border-color: rgba(100,214,255,0.58);
+      background: linear-gradient(180deg, rgba(100,214,255,0.10), rgba(255,255,255,0.02));
+      box-shadow:
+        0 0 0 1px rgba(100,214,255,0.12),
+        0 0 18px rgba(100,214,255,0.08),
+        0 10px 24px rgba(0,0,0,0.18);
+    }
+
+    .result-title {
+      font-weight: 800;
+      margin-bottom: 8px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #f5fbff;
+      word-break: break-word;
+    }
+
+    .result-meta {
+      color: var(--text-soft);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .snippet {
+      line-height: 1.85;
+      color: #dbe9ff;
+      margin-bottom: 12px;
+      font-size: 14px;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-row button,
+    .btn-row a {
+      width: auto;
+      margin: 0;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      text-decoration: none;
+      transition: 0.2s ease;
+      font-weight: 700;
+    }
+
+    .btn-row button.primary {
+      color: #fff;
+      background: linear-gradient(135deg, #46c6ff, #2563eb);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 8px 18px rgba(70,198,255,0.18);
+    }
+
+    .btn-row a {
+      color: #d9ecff;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .preview-panel {
+      min-height: 780px;
+      position: sticky;
+      top: 20px;
+      background: linear-gradient(180deg, rgba(16,27,50,0.88), rgba(8,15,28,0.94));
+      box-shadow: var(--shadow);
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .preview-title {
+      font-size: 14px;
+      color: var(--text-soft);
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .preview-box {
+      position: relative;
+      height: calc(100vh - 180px);
+      min-height: 920px;
+      border-radius: 18px;
+      overflow: hidden;
+      padding: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015));
+      border: 1px solid rgba(255,255,255,0.10);
+      box-shadow:
+        inset 0 0 0 1px rgba(100,214,255,0.05),
+        inset 0 18px 40px rgba(255,255,255,0.02);
+    }
+
+    .preview-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    .empty {
+      color: var(--text-soft);
+      padding: 12px 0;
+    }
+
+    mark {
+      background: rgba(255, 204, 92, 0.28);
+      color: #fff6d2;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 1600px) {
+      .result-layout {
+        grid-template-columns: minmax(0, 1fr) 580px;
+      }
+    }
+
+    @media (max-width: 1280px) {
+      .brand-row {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+
+      .brand-left,
+      .brand-right {
+        justify-content: center;
+      }
+
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .left {
+        position: static;
+      }
+
+      .result-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .results {
+        height: auto;
+        min-height: unset;
+        max-height: unset;
+        overflow: visible;
+      }
+
+      .preview-panel {
+        position: static;
+      }
+
+      .preview-box {
+        height: 820px;
+        min-height: 820px;
+      }
+    }
+  </style>
+</head>
+<body>
+  
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="brand-row">
+        <div class="brand-left">
+          <img src="./messageImage_1776409924992.jpg" alt="CECI 台灣世曦" class="brand-logo">
+        </div>
+
+        <div class="brand-center">
+          <h1>PDF 文件搜尋平台</h1>
+          <div class="sub">智慧檢索｜頁碼定位｜文件預覽</div>
+        </div>
+
+        <div class="brand-right">
+          <div class="brand-chip">SMART SEARCH SYSTEM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="card left">
+        <div class="section-badge">操作區</div>
+        <h3>操作區</h3>
+
+        <select id="typeSelect"></select>
+        <select id="fileSelect"></select>
+        <input id="queryInput" type="text" placeholder="輸入關鍵字，例如：施工" />
+
+        <button id="searchBtn" class="search-btn">搜尋</button>
+        <button id="clearBtn" class="clear-btn">重置結果</button>
+      </div>
+
+      <div class="card main">
+        <div class="section-badge">搜尋結果</div>
+        <h3>搜尋結果</h3>
+
+        <div class="result-layout">
+          <div>
+            <div class="count" id="countText">尚未搜尋</div>
+            <div class="results" id="resultsBox"></div>
+          </div>
+
+          <div class="card preview-panel">
+            <div class="section-badge">PDF 預覽</div>
+
+            <div class="preview-header">
+              <div>
+                <h3 style="margin:0;">PDF 預覽</h3>
+                <div class="preview-title" id="previewTitle">請先點選左側搜尋結果</div>
+              </div>
+            </div>
+
+            <div class="preview-box" id="previewBox">
+              請先點選左側搜尋結果的「預覽 PDF」
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://script.google.com/macros/s/AKfycbxbtbKArqt2uyfIplLJxiwVZzF38aaVLeD8XUYazFNQNPyRC5ofA8XpIqKcU5G1oF6O/exec";
+    const PDFJS_VIEWER_PATH = "./web/viewer.html";
+
+    const typeSelect = document.getElementById("typeSelect");
+    const fileSelect = document.getElementById("fileSelect");
+    const queryInput = document.getElementById("queryInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const resultsBox = document.getElementById("resultsBox");
+    const previewBox = document.getElementById("previewBox");
+    const previewTitle = document.getElementById("previewTitle");
+    const countText = document.getElementById("countText");
+
+    let allDocs = [];
+    let currentResults = [];
+
+    async function loadDocs() {
+      try {
+        const res = await fetch(`${API_BASE}?action=listDocs`);
+        const data = await res.json();
+
+        if (!data.ok) {
+          alert("讀取文件失敗：" + (data.error || "未知錯誤"));
+          return;
+        }
+
+        allDocs = data.docs || [];
+
+        typeSelect.innerHTML = `<option value="">全部類型</option>`;
+        (data.types || []).forEach(t => {
+          typeSelect.innerHTML += `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`;
+        });
+
+        renderFileOptions();
+      } catch (err) {
+        alert("無法讀取文件清單：" + err.message);
+      }
+    }
+
+    function renderFileOptions() {
+      const selectedType = typeSelect.value;
+      const docs = allDocs.filter(d => !selectedType || d.文件類型 === selectedType);
+
+      fileSelect.innerHTML = `<option value="">全部文件</option>`;
+      docs.forEach(d => {
+        fileSelect.innerHTML += `<option value="${escapeHtml(d.文件名稱)}">${escapeHtml(d.文件名稱)}</option>`;
+      });
+    }
+
+    async function searchPages() {
+      try {
+        const params = new URLSearchParams();
+        params.set("action", "search");
+
+        const q = queryInput.value.trim();
+        if (q) params.set("q", q);
+        if (typeSelect.value) params.set("type", typeSelect.value);
+        if (fileSelect.value) params.set("fileName", fileSelect.value);
+
+        const res = await fetch(`${API_BASE}?${params.toString()}`);
+        const data = await res.json();
+
+        if (!data.ok) {
+          alert("搜尋失敗：" + (data.error || "未知錯誤"));
+          return;
+        }
+
+        currentResults = data.results || [];
+        renderResults(currentResults);
+
+        if (currentResults.length > 0) {
+          showPreview(currentResults[0], 0);
+        } else {
+          resetPreview();
+        }
+      } catch (err) {
+        alert("搜尋失敗：" + err.message);
+      }
+    }
+
+    function renderResults(results) {
+      resultsBox.innerHTML = "";
+      countText.textContent = `找到 ${results.length} 筆結果`;
+
+      if (!results.length) {
+        resultsBox.innerHTML = `<div class="empty">查無結果</div>`;
+        return;
+      }
+
+      results.forEach((r, index) => {
+        const div = document.createElement("div");
+        div.className = "result-item";
+        div.dataset.index = index;
+
+        const openUrl = r.檔案連結 || "";
+        const snippetSource = r.關鍵字摘要 || r.頁面全文 || "";
+        const snippet = highlightKeyword(snippetSource, queryInput.value.trim());
+
+        div.innerHTML = `
+          <div class="result-title">${escapeHtml(r.文件名稱)}</div>
+          <div class="result-meta">
+            類型：${escapeHtml(r.文件類型 || "")} ｜ 第 ${escapeHtml(String(r.頁碼 || ""))} 頁
+          </div>
+          <div class="snippet">${snippet}</div>
+          <div class="btn-row">
+            <button type="button" class="preview-btn primary">預覽 PDF</button>
+            <a href="${escapeAttr(openUrl)}" target="_blank">開啟 PDF</a>
+          </div>
+        `;
+
+        div.addEventListener("click", (e) => {
+          if (e.target.tagName.toLowerCase() === "a") return;
+          if (e.target.classList.contains("preview-btn")) return;
+          showPreview(r, index);
+        });
+
+        div.querySelector(".preview-btn").addEventListener("click", () => {
+          showPreview(r, index);
+        });
+
+        resultsBox.appendChild(div);
+      });
+    }
+
+    function extractFileId(url) {
+      const text = String(url || "");
+
+      let match = text.match(/\/d\/([^/]+)/);
+      if (match) return match[1];
+
+      match = text.match(/[?&]id=([^&]+)/);
+      if (match) return match[1];
+
+      return "";
+    }
+
+    function showPreview(item, index) {
+      document.querySelectorAll(".result-item").forEach(el => el.classList.remove("active"));
+      const active = document.querySelector(`.result-item[data-index="${index}"]`);
+      if (active) active.classList.add("active");
+
+      const rawUrl = item.檔案連結 || "";
+      const fileId = extractFileId(rawUrl);
+
+      let page = parseInt(item.頁碼, 10);
+      if (!page || page < 1) page = 1;
+
+      previewTitle.textContent = `${item.文件名稱 || ""}｜第 ${page} 頁`;
+
+      if (!fileId) {
+        previewBox.innerHTML = "這筆資料沒有可用的 PDF 檔案 ID";
+        return;
+      }
+
+      const origin = window.location.origin;
+      const proxiedPdfUrl = `${origin}/pdf-proxy?id=${encodeURIComponent(fileId)}&t=${Date.now()}`;
+      const viewerUrl = `${origin}/web/viewer.html?file=${encodeURIComponent(proxiedPdfUrl)}#page=${page}&zoom=page-fit`;
+
+      previewBox.innerHTML = "";
+
+      const iframe = document.createElement("iframe");
+      iframe.title = "PDF 預覽";
+      iframe.src = viewerUrl;
+      previewBox.appendChild(iframe);
+    }
+
+    function resetPreview() {
+      previewTitle.textContent = "請先點選左側搜尋結果";
+      previewBox.innerHTML = "請先點選左側搜尋結果的「預覽 PDF」";
+    }
+
+    function resetUI() {
+      queryInput.value = "";
+      resultsBox.innerHTML = "";
+      countText.textContent = "尚未搜尋";
+      resetPreview();
+    }
+
+    function highlightKeyword(text, keyword) {
+      const safeText = escapeHtml(String(text || ""));
+      const kw = String(keyword || "").trim();
+      if (!kw) return safeText;
+
+      const escapedKeyword = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`(${escapedKeyword})`, "gi");
+      return safeText.replace(regex, "<mark>$1</mark>");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    typeSelect.addEventListener("change", renderFileOptions);
+    searchBtn.addEventListener("click", searchPages);
+    clearBtn.addEventListener("click", resetUI);
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchPages();
+    });
+
+    loadDocs();
+  </script>
+</body>
+</html>

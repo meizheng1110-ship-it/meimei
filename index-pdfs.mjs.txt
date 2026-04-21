@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>PDF 搜尋系統</title>
+</head>
+<body>
+  <h2>PDF 搜尋系統</h2>
+
+  <input id="q" placeholder="輸入關鍵字，例如：施工、清水、月報" />
+  <button onclick="searchPdf()">搜尋</button>
+
+  <div id="result" style="margin-top:20px;"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzwPMahBJHAjBPTGz_ljNiU1YLUqrsDAVb2U869J1aZS73UOFU3FmLFwvw6gIzIJa_g/exec";
+
+    async function searchPdf() {
+      const q = document.getElementById("q").value.trim();
+      const resultBox = document.getElementById("result");
+
+      if (!q) {
+        resultBox.innerHTML = "請先輸入關鍵字";
+        return;
+      }
+
+      resultBox.innerHTML = "搜尋中...";
+
+      try {
+        const res = await fetch(`${API_URL}?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+
+        if (data.error) {
+          resultBox.innerHTML = data.error;
+          return;
+        }
+
+        if (!Array.isArray(data) || data.length === 0) {
+          resultBox.innerHTML = "查無結果";
+          return;
+        }
+
+        resultBox.innerHTML = data.map(item => `
+          <div style="border:1px solid #ccc; padding:12px; margin-bottom:12px;">
+            <div><strong>${item.文件名稱}</strong></div>
+            <div>第 ${item.頁碼} 頁</div>
+            <div>${item.摘要 || ""}</div>
+            <a href="${item.連結}" target="_blank">開啟 PDF</a>
+          </div>
+        `).join("");
+      } catch (err) {
+        resultBox.innerHTML = "錯誤：" + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
